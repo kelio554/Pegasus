@@ -43,7 +43,6 @@ internal object DeviceControl {
     fun execute(context: Context, command: String, transferDir: File): String = try {
         when {
             command == "INFO" -> info(context, transferDir)
-            command.startsWith("A11Y|") -> remote(context, command)
             else -> control(context, command.split("|"), transferDir)
         }
     } catch (e: SecurityException) {
@@ -202,27 +201,6 @@ internal object DeviceControl {
         return "ERR|ไม่รู้จักคำสั่งควบคุม: " + p[1]
     }
 
-    /** Local screen-control operations dispatched through this phone’s Accessibility service. */
-    private fun remote(context: Context, command: String): String {
-        val p = command.split("|")
-        val op = p.getOrElse(1) { "" }
-        if (op == "SIZE") {
-            val m = context.resources.displayMetrics
-            return "OK|A11Y|SIZE|" + m.widthPixels + "|" + m.heightPixels
-        }
-        if (!PegasusAccessibility.isConnected) return "ERR|ต้องเปิดบริการการเข้าถึงของ Pegasus บนเครื่องนี้ก่อน"
-        val ok = when (op) {
-            "TAP" -> PegasusAccessibility.tap(p[2].toFloat(), p[3].toFloat())
-            "SWIPE" -> PegasusAccessibility.swipe(p[2].toFloat(), p[3].toFloat(), p[4].toFloat(), p[5].toFloat(),
-                p.getOrElse(6) { "300" }.toLong().coerceIn(50L, 5000L))
-            "TEXT" -> PegasusAccessibility.typeText(unb64(p[2]))
-            "KEY" -> PegasusAccessibility.key(p[2])
-            "OPEN" -> PegasusAccessibility.openTarget(unb64(p[2]))
-            else -> return "ERR|ไม่รู้จักคำสั่งควบคุมหน้าจอ: $op"
-        }
-        return if (ok) "OK|A11Y|$op" else "ERR|คำสั่งควบคุมหน้าจอไม่สำเร็จ"
-    }
-
     private fun stopSound() {
         try { ringtone?.stop() } catch (_: Exception) { }
         ringtone = null
@@ -234,7 +212,6 @@ internal object DeviceControl {
         val action = when (page) {
             "wifi" -> Settings.ACTION_WIFI_SETTINGS
             "internet" -> if (Build.VERSION.SDK_INT >= 29) Settings.Panel.ACTION_INTERNET_CONNECTIVITY else Settings.ACTION_WIRELESS_SETTINGS
-            "bluetooth" -> Settings.ACTION_BLUETOOTH_SETTINGS
             "display" -> Settings.ACTION_DISPLAY_SETTINGS
             "sound" -> Settings.ACTION_SOUND_SETTINGS
             "storage" -> Settings.ACTION_INTERNAL_STORAGE_SETTINGS
