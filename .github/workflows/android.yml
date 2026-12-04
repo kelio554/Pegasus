@@ -1,0 +1,31 @@
+name: Pegasus Android
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Validate Termux CLI
+        run: |
+          python3 -m py_compile termux/pegasus
+          python3 termux/pegasus --help >/dev/null
+      - name: Run Android tests and build APK
+        run: gradle --no-daemon testDebugUnitTest assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pegasus-Android-debug
+          path: android/app/build/outputs/apk/debug/*.apk
