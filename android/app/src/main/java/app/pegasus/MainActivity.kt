@@ -58,16 +58,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        startBridge()
         setContent { PegasusScreen(pin) }
     }
 
     private fun startBridge() {
         startForegroundService(Intent(this, BridgeService::class.java))
-    }
-
-    private fun stopBridge() {
-        stopService(Intent(this, BridgeService::class.java))
     }
 
     fun requestScreenCapture() {
@@ -163,7 +158,7 @@ private fun PegasusScreen(pin: String) {
                 }
 
                 Text(
-                    "ความปลอดภัย: Bridge รับคำสั่งเฉพาะจาก 127.0.0.1 บนโทรศัพท์เครื่องนี้ และต้องใช้ token หลังจับคู่แล้ว Android ยังคงแสดงหน้าขออนุญาตแชร์หน้าจอและให้ผู้ใช้เปิด Accessibility เอง",
+                    "ความปลอดภัย: Bridge จะไม่เริ่มเอง ต้องกดเริ่มด้วยตนเอง และรับคำสั่งเฉพาะจาก 127.0.0.1 บนโทรศัพท์เครื่องนี้ ต้องใช้ token หลังจับคู่แล้ว การแชร์หน้าจอต้องอนุญาตผ่าน Android และ Accessibility ต้องเปิดเอง",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.secondary
                 )
